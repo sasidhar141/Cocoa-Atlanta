@@ -1,0 +1,66 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { wobblyOutline } from "../lib/wobble";
+
+interface Props {
+  /** A 16:10 screenshot of the site */
+  src: ImageMetadata;
+  alt: string;
+  /** The address shown in the window's bar, like "hex4.xyz" */
+  address: string;
+  /** The window's fill colour class, a pastel */
+  fill: string;
+  /** Picks the wobble (the screenshot's frame uses the next number) and keeps the clip id unique */
+  seed: number;
+  class?: string;
+}
+
+const { src, alt, address, fill, seed, class: className } = Astro.props;
+
+// In frame units, like WobblyImage's frames: the wobble is tuned for shapes a few hundred wide
+const width = 400;
+const bar = 46;
+const inset = 14;
+const shot = { width: width - inset * 2, height: Math.round(((width - inset * 2) * 10) / 16) };
+const height = bar + shot.height + inset;
+
+const image = await getImage({ src, width: Math.min(1200, src.width), format: "webp" });
+const chrome = wobblyOutline({ width, height, radius: 26, strokeWidth: 7, seed });
+const frame = wobblyOutline({ ...shot, radius: 14, strokeWidth: 4, seed: seed + 1 });
+const clipId = `site-window-${seed}`;
+---
+
+{/* A hand-drawn browser window: pastel chrome with an address bar, and the site inside */}
+<svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={alt} class:list={["h-auto overflow-visible", className]}>
+  <path d={chrome.outer} class="fill-chocolate-700"></path>
+  <path d={chrome.inner} class={fill}></path>
+
+  <g aria-hidden="true" class="fill-white stroke-chocolate-700" stroke-width="2.5">
+    <circle cx="34" cy="24" r="6"></circle>
+    <circle cx="52" cy="24" r="6"></circle>
+    <circle cx="70" cy="24" r="6"></circle>
+    <rect x="88" y="12" width={width - 88 - 22} height="24" rx="12"></rect>
+  </g>
+  <text
+    x="102"
+    y="28.5"
+    aria-hidden="true"
+    class="fill-chocolate-700 font-sans font-semibold"
+    font-size="13">{address}</text
+  >
+
+  <g transform={`translate(${inset} ${bar})`}>
+    <clipPath id={clipId}>
+      <path d={frame.inner}></path>
+    </clipPath>
+    <path d={frame.outer} class="fill-chocolate-700"></path>
+    <image
+      href={image.src}
+      width={shot.width}
+      height={shot.height}
+      preserveAspectRatio="xMidYMid slice"
+      clip-path={`url(#${clipId})`}
+    ></image>
+  </g>
+</svg>

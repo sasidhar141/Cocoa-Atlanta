@@ -1,0 +1,60 @@
+---
+import { wobblyLine } from "../lib/wobble";
+
+type Line = Parameters<typeof wobblyLine>[0];
+
+interface Props {
+  /** Centrelines from `cubic` or `polyline`, drawn in order: the shaft first, then the head */
+  lines: Line[];
+  strokeWidth: number;
+  /** Picks the wobble (each line uses the next number) and keeps the mask ids unique */
+  seed: number;
+  /** The SVG's width and height, in the same units as the lines */
+  width: number;
+  height: number;
+  class?: string;
+}
+
+const { lines, strokeWidth, seed, width, height, class: className } = Astro.props;
+
+const parts = lines.map((points, i) => ({
+  shape: wobblyLine(points, strokeWidth, seed + i),
+  centre: `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`,
+  maskId: `drawn-arrow-${seed + i}`,
+}));
+---
+
+{/*
+  A hand-drawn arrow that draws itself in when it scrolls into view (see the reveal styles in
+  global.css). Each line is a filled shape, so it can't be traced with its own stroke: a wide
+  stroke along its centreline in a mask is traced instead, uncovering the line from start to end.
+*/}
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  data-reveal="draw"
+  class:list={["overflow-visible", className]}
+  fill="currentColor"
+  aria-hidden="true"
+>
+  {
+    parts.map(({ shape, centre, maskId }, i) => (
+      <>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={-width} y={-height} width={width * 3} height={height * 3}>
+          <path
+            d={centre}
+            data-draw
+            pathLength="1"
+            fill="none"
+            stroke="white"
+            stroke-width={strokeWidth * 4}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="1 2"
+            style={i > 0 ? "--draw-delay: 0.55s" : undefined}
+          />
+        </mask>
+        <path d={shape} mask={`url(#${maskId})`} />
+      </>
+    ))
+  }
+</svg>

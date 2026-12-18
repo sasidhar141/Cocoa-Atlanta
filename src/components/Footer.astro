@@ -1,0 +1,152 @@
+---
+import { Image } from "astro:assets";
+import Card from "./Card.astro";
+import { polyline, wobblyEdge, wobblyLine } from "../lib/wobble";
+import logo from "../assets/cocoa_logo_1.png";
+import { site } from "../lib/site";
+
+const linkGroups = [
+  {
+    title: "Resources",
+    links: [
+      { label: "Hack Club", href: "https://hackclub.com" },
+      { label: "Slack", href: "https://hackclub.com/slack" },
+      { label: "Clubs", href: "https://hackclub.com/clubs" },
+      { label: "Hackathons", href: "https://hackathons.hackclub.com" },
+    ],
+  },
+  {
+    title: "Cocoa",
+    links: [
+      { label: "About", href: "https://cocoa.hackclub.com/#about" },
+      { label: "Get involved", href: "https://cocoa.hackclub.com/#get-involved" },
+      { label: "Past events", href: "https://cocoa.hackclub.com/#past-events" },
+      { label: "FAQ", href: "https://cocoa.hackclub.com/#faq" },
+    ],
+  },
+  {
+    title: "Say hi",
+    links: [
+      { label: "cocoa@hackclub.com", href: "mailto:cocoa@hackclub.com" },
+      { label: "#cocoa on Slack", href: "https://hackclub.com/slack" },
+    ],
+  },
+];
+
+// Hack Club's site-wide policies, in the bottom row on every page
+const legalLinks = [
+  { label: "Privacy & terms", href: "https://hackclub.com/privacy-and-terms" },
+  { label: "Fulfillment bounty", href: "https://forms.hackclub.com/bounty" },
+];
+
+// Stretched to the footer's width, so these are drawn wide and short
+const topEdge = wobblyEdge(1440, 24, 600);
+const divider = wobblyLine(polyline([2, 6], [998, 6]), 3, 601);
+
+const year = new Date().getFullYear();
+
+// An underline that draws in from the left on hover, as the text turns pastel blue
+const creditLink =
+  "bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_2px] bg-left-bottom bg-no-repeat font-semibold text-white transition-[background-size,color] duration-300 hover:bg-size-[100%_2px] hover:text-pastel-blue-300 focus-visible:bg-size-[100%_2px] focus-visible:text-pastel-blue-300";
+---
+
+<footer class="@container relative mt-[10vh] bg-chocolate-500 text-white">
+  {/* Hand-drawn top edge, so the footer flows out of the page instead of starting at a hard line */}
+  <svg
+    viewBox="0 0 1440 24"
+    preserveAspectRatio="none"
+    class="absolute bottom-[calc(100%-1px)] left-0 h-[clamp(12px,1.5vw,24px)] w-full fill-chocolate-500"
+    aria-hidden="true"
+  >
+    <path d={topEdge}></path>
+  </svg>
+
+  <div class="mx-auto max-w-page px-gutter pt-[clamp(2.5rem,5cqw,6rem)] pb-[clamp(1.5rem,2cqw,2.5rem)]">
+    <Card class="flex flex-col items-center gap-[clamp(1rem,2cqw,2.5rem)] text-center md:flex-row md:justify-between md:text-left">
+      <div>
+        <h2 class="font-display text-card-heading leading-tight">
+          Ready to build your corner of the internet?
+        </h2>
+        <p class="mt-[0.5em] text-card-body leading-snug">
+          Join a Cocoa website jam on Jan 16th–17th, 2027, or bring one to your city!
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap justify-center gap-[0.6em] text-cta font-semibold">
+        <a href={site.signupUrl} target="_blank" rel="noopener" class="btn btn-primary">Sign up!</a>
+        <a
+          href="https://cocoa.hackclub.com/#faq"
+          class="btn btn-outline border-white text-white hover:border-white hover:bg-white hover:text-chocolate-700"
+        >
+          Read the FAQ
+        </a>
+      </div>
+    </Card>
+
+    <div
+      class="mt-[clamp(2.5rem,5cqw,6rem)] grid grid-cols-2 gap-x-[4cqw] gap-y-10 text-[clamp(1rem,1.2cqw,1.375rem)] md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1.3fr]"
+    >
+      <div class="col-span-2 md:col-span-3 lg:col-span-1">
+        <a href="#" class="inline-block transition-transform hover:-rotate-2">
+          <Image src={logo} alt="Hack Club Cocoa" class="h-auto w-[clamp(11rem,17cqw,19rem)]" />
+        </a>
+        <p class="mt-[1.25em] max-w-[28em] leading-relaxed text-white/85">
+          Hack Club is a 501(c)(3) nonprofit and network of 100k+ technical high schoolers. We
+          believe you learn best by building, so we’re creating community and providing grants so
+          you can make awesome projects.
+        </p>
+      </div>
+
+      {
+        linkGroups.map(({ title, links }) => (
+          <nav aria-label={title}>
+            <h2 class="font-display text-[1.35em] text-pastel-yellow-300">{title}</h2>
+            <ul class="mt-[0.75em] flex flex-col gap-[0.5em] font-medium">
+              {links.map(({ label, href }) => (
+                <li>
+                  <a
+                    href={href}
+                    class="inline-block transition wrap-anywhere hover:translate-x-1 hover:text-pastel-blue-300"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <svg
+      viewBox="0 0 1000 12"
+      preserveAspectRatio="none"
+      class="mt-[clamp(2.5rem,4cqw,5rem)] h-[clamp(5px,0.5cqw,8px)] w-full fill-chocolate-700"
+      aria-hidden="true"
+    >
+      <path d={divider}></path>
+    </svg>
+
+    <div
+      class="mt-[clamp(1rem,1.5cqw,2rem)] flex flex-col items-center justify-between gap-3 text-[clamp(0.875rem,1cqw,1.125rem)] text-white/75 sm:flex-row"
+    >
+      <p>
+        © {year} Hack Club. Made with love by <a href="https://github.com/pixelglide" class={creditLink}>David</a> and <a href="https://www.instagram.com/renaik08/githu" class={creditLink}>Ren</a>
+      </p>
+      <ul class="flex flex-wrap items-center justify-center gap-x-[1.5em] gap-y-2 font-semibold">
+        {
+          legalLinks.map(({ label, href }) => (
+            <li>
+              <a href={href} class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="#" class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">Back to top ↑</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>

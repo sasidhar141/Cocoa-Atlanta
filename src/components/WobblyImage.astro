@@ -1,0 +1,64 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { wobblyOutline } from "../lib/wobble";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** In frame units (the image's own pixels unless `frameWidth` is set), so these scale with it */
+  radius: number;
+  strokeWidth: number;
+  /** Picks the wobble; also keeps each image's clip path id unique on the page */
+  seed: number;
+  /**
+   * Draws the frame as if the image were this wide. The wobble is tuned for images a few hundred
+   * pixels wide, so large photos set this to keep the same hand-drawn lumps instead of a
+   * near-straight line
+   */
+  frameWidth?: number;
+  class?: string;
+  /** Marks the photo to scroll in (see the reveal styles in global.css) */
+  "data-reveal"?: boolean;
+}
+
+const {
+  src,
+  alt,
+  radius,
+  strokeWidth,
+  seed,
+  frameWidth = src.width,
+  class: className,
+  "data-reveal": reveal,
+} = Astro.props;
+
+const width = frameWidth;
+const height = Math.round((src.height * frameWidth) / src.width);
+
+// Drawn inside an SVG, so it needs the optimised file's URL directly
+const image = await getImage({ src, format: "webp" });
+const outline = wobblyOutline({ width, height, radius, strokeWidth, seed });
+const clipId = `wobbly-image-${seed}`;
+---
+
+{/* The image is clipped to the inside of its hand-drawn outline, which sits behind it */}
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  role="img"
+  data-reveal={reveal}
+  aria-label={alt}
+  class:list={["h-auto overflow-visible", className]}
+>
+  <clipPath id={clipId}>
+    <path d={outline.inner}></path>
+  </clipPath>
+  <path d={outline.outer} class="fill-chocolate-700"></path>
+  <image
+    href={image.src}
+    width="100%"
+    height="100%"
+    preserveAspectRatio="xMidYMid slice"
+    clip-path={`url(#${clipId})`}
+  ></image>
+</svg>

@@ -1,0 +1,47 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  pages: { title: string; href: string }[];
+  currentHref: string;
+  /** The current page's own sections, listed under it */
+  headings: MarkdownHeading[];
+}
+
+const { pages, currentHref, headings } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
+
+const link =
+  "inline-block transition hover:translate-x-1 hover:text-pastel-blue-300 focus-visible:translate-x-1 focus-visible:text-pastel-blue-300";
+---
+
+<ol class="flex flex-col gap-[0.6em]">
+  {
+    pages.map(({ title, href }, i) => {
+      const current = href === currentHref;
+      return (
+        <li>
+          <a
+            href={href}
+            aria-current={current ? "page" : undefined}
+            class:list={[link, "font-semibold", current && "text-pastel-yellow-300"]}
+          >
+            <span class="mr-[0.35em] font-display">{i + 1}.</span>
+            {title}
+          </a>
+          {current && sections.length > 0 && (
+            <ul class="mt-[0.5em] ml-[1.4em] flex flex-col gap-[0.35em] border-l-2 border-white/40 pl-[0.8em] text-[0.92em] text-white/85">
+              {sections.map(({ slug, text }) => (
+                <li>
+                  <a href={`#${slug}`} class={link}>
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>

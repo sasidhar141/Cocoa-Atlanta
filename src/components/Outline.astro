@@ -1,0 +1,50 @@
+---
+interface Props {
+  /** Classes for the outline shape: its `rx` and `stroke-width` */
+  class?: string;
+  /** The fill colour class, brown by default (a pastel breaks up the brown, as on the showcase) */
+  fill?: string;
+}
+
+const { class: className, fill = "fill-chocolate-300" } = Astro.props;
+---
+
+{/*
+  Hand-drawn outline and fill, placed behind the content of a `relative isolate` parent.
+  The rect is a plain fallback until the script below draws the wobbly paths, and it also
+  carries the radius and stroke width that the script reads.
+*/}
+<svg aria-hidden="true" data-outline class="absolute inset-0 -z-10 size-full overflow-visible">
+  <rect
+    width="100%"
+    height="100%"
+    class:list={[fill, "stroke-chocolate-700", className]}
+  ></rect>
+  <path class="fill-chocolate-700"></path>
+  <path class={fill}></path>
+</svg>
+
+<script>
+  import { wobblyOutline } from "../lib/wobble";
+
+  document.querySelectorAll<SVGSVGElement>("svg[data-outline]").forEach((svg, i) => {
+    const rect = svg.querySelector("rect")!;
+    const [outer, inner] = svg.querySelectorAll("path");
+
+    // Redraw whenever the parent resizes, so the outline always fits
+    new ResizeObserver(([entry]) => {
+      const style = getComputedStyle(rect);
+      const shape = wobblyOutline({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+        radius: parseFloat(style.getPropertyValue("rx")) || 0,
+        strokeWidth: parseFloat(style.strokeWidth),
+        seed: i + 1,
+      });
+
+      outer.setAttribute("d", shape.outer);
+      inner.setAttribute("d", shape.inner);
+      rect.setAttribute("visibility", "hidden");
+    }).observe(svg);
+  });
+</script>

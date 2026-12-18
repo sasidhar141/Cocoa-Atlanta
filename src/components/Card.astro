@@ -1,0 +1,22 @@
+---
+import Outline from "./Outline.astro";
+
+interface Props {
+  class?: string;
+  /** Marks the card to scroll in (see the reveal styles in global.css) */
+  "data-reveal"?: boolean;
+}
+
+const { class: className, "data-reveal": reveal } = Astro.props;
+---
+
+<article
+  data-reveal={reveal}
+  class:list={[
+    "relative isolate px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(1rem,2.4cqw,3rem)] text-white",
+    className,
+  ]}
+>
+  <Outline class="[rx:clamp(1rem,1.7cqw,2rem)] [stroke-width:clamp(5px,0.6cqw,10px)]" />
+  <slot />
+</article>

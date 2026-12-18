@@ -1,0 +1,510 @@
+@import "tailwindcss";
+
+/* daisyUI with only the Cocoa theme below, so its components use Cocoa's colours */
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+  Maps daisyUI's colour roles onto the Cocoa palette. The values point at the `@theme` tokens
+  below (which is why that block is `static`: every token is always emitted, used or not).
+  The site is flat and hand-drawn, so daisyUI's shadows (`depth`) and grain (`noise`) are off.
+*/
+@plugin "daisyui/theme" {
+  name: "cocoa";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: var(--color-pastel-yellow-300);
+  --color-base-300: var(--color-pastel-yellow-500);
+  --color-base-content: var(--color-chocolate-500);
+
+  /* The "Sign up!" buttons */
+  --color-primary: var(--color-pastel-blue-300);
+  --color-primary-content: var(--color-chocolate-700);
+  /* Card fills */
+  --color-secondary: var(--color-chocolate-300);
+  --color-secondary-content: #ffffff;
+  --color-accent: var(--color-pastel-yellow-300);
+  --color-accent-content: var(--color-chocolate-700);
+  /* Outlines and dark surfaces */
+  --color-neutral: var(--color-chocolate-700);
+  --color-neutral-content: #ffffff;
+
+  /* There's no green or red in the palette, so states borrow the pastels */
+  --color-info: var(--color-pastel-blue-300);
+  --color-info-content: var(--color-chocolate-700);
+  --color-success: var(--color-pastel-yellow-500);
+  --color-success-content: var(--color-chocolate-700);
+  --color-warning: var(--color-pastel-yellow-700);
+  --color-warning-content: var(--color-chocolate-700);
+  --color-error: var(--color-pastel-pink-300);
+  --color-error-content: var(--color-chocolate-700);
+
+  /* Pill-shaped fields and buttons, soft boxes, chunky borders */
+  --radius-selector: 1rem;
+  --radius-field: 9999px;
+  --radius-box: 1.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/*
+  Cocoa defaults for daisyUI components, where the theme alone can't express them. They're
+  wrapped in :where() so they have no specificity: they still beat daisyUI (whose styles sit in
+  nested layers) but any Tailwind class on the element overrides them.
+*/
+@layer utilities {
+  /* daisyUI buttons have fixed heights; Cocoa's scale with the text around them (size with font size) */
+  :where(.btn) {
+    height: auto;
+    padding: 0.35em 0.9em;
+    font-size: 1em;
+    border-width: 0.12em;
+  }
+
+  :where(.btn-primary) {
+    --btn-border: var(--color-pastel-blue-700);
+  }
+
+  @media (hover: hover) {
+    :where(.btn-primary:hover) {
+      --btn-bg: var(--color-pastel-blue-500);
+    }
+  }
+
+  /* Padding comes from the Cocoa markup, so the box lines up with its hand-drawn outline */
+  :where(.collapse) {
+    border-radius: 0;
+  }
+
+  :where(.collapse-title, .collapse-content) {
+    padding: 0;
+  }
+
+  :where(.link) {
+    text-underline-offset: 2px;
+  }
+
+  /* Buttons squish a little when pressed and spring back */
+  :where(.btn) {
+    transition:
+      color 0.2s ease-out,
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      scale 0.3s var(--ease-bounce);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.btn:active) {
+      scale: 0.97;
+    }
+  }
+}
+
+/*
+  Motion on the homepage. All of it is off for anyone whose device asks for reduced motion.
+
+  Scroll-in: anything marked `data-reveal` starts lowered, tilted and see-through, and settles
+  into place when Layout's script marks it `data-shown` on scrolling into view. Things that come
+  into view together are staggered with `--reveal-delay`. The `reveal` class on <html> is only
+  added when that script can run, so without it everything simply shows.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .reveal [data-reveal]:not([data-reveal="draw"]) {
+    transition:
+      opacity 0.45s ease-out var(--reveal-delay, 0s),
+      transform 0.6s var(--ease-bounce) var(--reveal-delay, 0s),
+      rotate 0.3s var(--ease-bounce),
+      scale 0.3s var(--ease-bounce);
+  }
+
+  .reveal [data-reveal]:not([data-reveal="draw"], [data-shown]) {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(var(--reveal-tilt, -0.6deg));
+  }
+
+  /* Neighbours tilt opposite ways, like paper dropped on a table */
+  .reveal [data-reveal]:nth-child(even) {
+    --reveal-tilt: 0.6deg;
+  }
+
+  /* Hand-drawn arrows trace themselves in (see DrawnArrow), the head after the shaft */
+  .reveal [data-reveal="draw"] [data-draw] {
+    transition: stroke-dashoffset 0.6s ease-in-out calc(var(--reveal-delay, 0s) + var(--draw-delay, 0s));
+  }
+
+  .reveal [data-reveal="draw"]:not([data-shown]) [data-draw] {
+    stroke-dashoffset: 1;
+  }
+
+  /* Photos lean a little under the pointer, alternating direction */
+  @media (hover: hover) {
+    .photo-tilt-left:hover {
+      rotate: -0.5deg;
+      scale: 1.01;
+    }
+
+    .photo-tilt-right:hover {
+      rotate: 0.5deg;
+      scale: 1.01;
+    }
+  }
+}
+
+/*
+  Markdown in the organizer guide (/docs). The Markdown can't carry classes, so its elements are
+  styled from the wrapper. It sits on white, so text is chocolate and headings use the display font.
+*/
+@layer components {
+  .docs-prose {
+    line-height: 1.65;
+    color: var(--color-chocolate-500);
+
+    & > * + * {
+      margin-top: 1em;
+    }
+
+    & h2,
+    & h3,
+    & h4 {
+      color: var(--color-chocolate-700);
+      line-height: 1.2;
+      scroll-margin-top: 1.5rem;
+    }
+
+    & h2 {
+      margin-top: 2em;
+      font-family: var(--font-display);
+      font-size: 1.75em;
+    }
+
+    & h3 {
+      margin-top: 1.6em;
+      font-family: var(--font-display);
+      font-size: 1.3em;
+    }
+
+    & h4 {
+      margin-top: 1.4em;
+      font-weight: 600;
+    }
+
+    & h2 + *,
+    & h3 + *,
+    & h4 + * {
+      margin-top: 0.5em;
+    }
+
+    & strong {
+      font-weight: 600;
+      color: var(--color-chocolate-700);
+    }
+
+    & a {
+      font-weight: 500;
+      color: var(--color-chocolate-700);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--color-pastel-blue-700);
+      transition: background-color 0.2s ease-out;
+      border-radius: 0.2em;
+    }
+
+    & a:hover,
+    & a:focus-visible {
+      background-color: var(--color-pastel-blue-300);
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.4em;
+    }
+
+    & ul {
+      list-style: none;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li + li,
+    & li > ul,
+    & li > ol {
+      margin-top: 0.4em;
+    }
+
+    & ol > li::marker {
+      font-family: var(--font-display);
+      color: var(--color-chocolate-700);
+    }
+
+    /* Little chocolate dots instead of bullets */
+    & ul > li {
+      position: relative;
+    }
+
+    & ul > li::before {
+      content: "";
+      position: absolute;
+      left: -1em;
+      top: 0.62em;
+      width: 0.42em;
+      height: 0.42em;
+      border-radius: 45% 55% 50% 50%;
+      background: var(--color-chocolate-300);
+    }
+
+    /* Task lists ("- [ ] …") become checklists organizers can tick off */
+    & ul.contains-task-list {
+      padding-left: 0.2em;
+    }
+
+    & li.task-list-item {
+      cursor: pointer;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    & li.task-list-item > input[type="checkbox"] {
+      appearance: none;
+      display: inline-grid;
+      place-content: center;
+      width: 1.15em;
+      height: 1.15em;
+      margin: 0 0.55em 0 0;
+      vertical-align: -0.2em;
+      border: 2px solid var(--color-chocolate-700);
+      border-radius: 0.35em 0.45em 0.3em 0.4em;
+      background: white;
+      cursor: pointer;
+      transition: background-color 0.2s ease-out;
+
+      &::after {
+        content: "";
+        width: 0.55em;
+        height: 0.3em;
+        border: solid white;
+        border-width: 0 0 0.16em 0.16em;
+        rotate: -45deg;
+        translate: 0 -0.08em;
+        scale: 0;
+        transition: scale 0.25s var(--ease-bounce);
+      }
+
+      &:checked {
+        background: var(--color-chocolate-500);
+
+        &::after {
+          scale: 1;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-pastel-blue-700);
+        outline-offset: 2px;
+      }
+    }
+
+    & li.task-list-item:has(> input:checked) {
+      color: var(--color-chocolate-300);
+      text-decoration: line-through;
+      text-decoration-color: var(--color-chocolate-300);
+    }
+
+    /* Blockquotes are tips: a soft yellow note */
+    & blockquote {
+      padding: 0.9em 1.2em;
+      border-radius: 1.1em 1.3em 1em 1.2em;
+      border: 2px solid var(--color-pastel-yellow-700);
+      background: var(--color-pastel-yellow-300);
+      color: var(--color-chocolate-700);
+
+      & > * + * {
+        margin-top: 0.6em;
+      }
+    }
+
+    & code {
+      font-size: 0.88em;
+    }
+
+    & :not(pre) > code {
+      padding: 0.1em 0.4em;
+      border-radius: 0.4em;
+      background: var(--color-pastel-blue-300);
+      color: var(--color-chocolate-700);
+    }
+
+    & pre {
+      padding: 1em 1.2em;
+      border-radius: 1em;
+      border: 2px solid var(--color-chocolate-300);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    & hr {
+      margin: 2.5em auto;
+      width: 40%;
+      border: none;
+      border-top: 3px dotted var(--color-chocolate-300);
+    }
+
+    & img {
+      border-radius: 1.25em;
+      border: 4px solid var(--color-chocolate-700);
+    }
+
+    /* Wide tables scroll inside themselves instead of the page */
+    & table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.95em;
+    }
+
+    & th,
+    & td {
+      padding: 0.55em 0.9em;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 2px solid var(--color-pastel-yellow-500);
+    }
+
+    & th {
+      background: var(--color-chocolate-500);
+      color: white;
+      font-weight: 600;
+      white-space: nowrap;
+
+      &:first-child {
+        border-top-left-radius: 0.8em;
+      }
+
+      &:last-child {
+        border-top-right-radius: 0.8em;
+      }
+    }
+
+    & tbody tr:nth-child(even) td {
+      background: color-mix(in srgb, var(--color-pastel-yellow-300) 50%, white);
+    }
+  }
+}
+
+/* Like 1vw, but stops growing once the page reaches its max width (`max-w-page`), so layouts
+   sized with it keep their proportions on very wide screens */
+:root {
+  --page-vw: min(1vw, 19.2px);
+}
+
+/* The painted cloud behind the hero nav, and where its links sit on it. The nav has to line up
+   with art that scales with the page, so the geometry lives here and both sides read it:
+   `SiteBackground` draws the cloud from it, and the hero nav centres its links on it. */
+:root {
+  /* Below lg the nav is stacked across the top, so the cloud is a full-bleed band and the links
+     are already centred on it by the page's own centring */
+  --cloud-width: 100vw;
+  --cloud-outset: 0px;
+
+  /* The art is 1378 x 367 */
+  --cloud-height: calc(var(--cloud-width) * 367 / 1378);
+
+  /* The links sit above the middle of the cloud, where the white is at its widest and the
+     scalloped bottom edge hasn't started to eat into it. Lower than this and they drift towards
+     the scallops; the white above them reads as part of the sky, so dead centre sits too low. */
+  --cloud-nav-y: calc(0.3 * var(--cloud-height));
+
+  /* What the nav shifts down by to land there, measured from the hero's top padding and
+     allowing for half a line of its own text */
+  --cloud-nav-offset: max(0px, calc(var(--cloud-nav-y) - 0.68em - 4vh));
+}
+
+@media (width >= 64rem) {
+  :root {
+    /* Beside the logo, the cloud tucks into the top-right corner as it does in the painted art.
+       Like the rest of the painted background it runs to the edge of the screen rather than
+       stopping at the page box, which would leave a straight cut across the art. */
+    --cloud-width: min(55vw, 1378px);
+
+    /* How far the cloud reaches past the page's content edge: the gutter, plus whatever margin
+       the page leaves beside it once the screen is wider than 1920. The nav cancels this out so
+       its links line up with the cloud instead of the text column. */
+    --cloud-outset: calc(var(--spacing-gutter) + max(0px, (100vw - var(--container-page)) / 2));
+  }
+}
+
+@theme static {
+  --font-display: "Cherry Bomb One", system-ui, sans-serif;
+  --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion: a soft ease that overshoots very slightly, map pins dropping onto the map, and FAQ
+     answers drifting in as they open */
+  --ease-bounce: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --animate-pin-drop: pin-drop 0.5s var(--ease-bounce) both;
+  --animate-answer-in: answer-in 0.35s ease-out both;
+
+  @keyframes pin-drop {
+    from {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+
+  @keyframes answer-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.35em;
+    }
+  }
+
+  /* The page stops widening at the 1920px the designs are drawn at */
+  --container-page: 120rem;
+  --spacing-gutter: calc(5 * var(--page-vw));
+
+  /* Fluid type: scales with whichever viewport dimension is tighter */
+  --text-nav: clamp(1.25rem, min(calc(2.9 * var(--page-vw)), 5.5vh), 3.5rem);
+  --text-hero: clamp(1.75rem, min(calc(3 * var(--page-vw)), 6vh), 3.75rem);
+  --text-hero-sub: clamp(1.125rem, min(calc(2.25 * var(--page-vw)), 4.5vh), 2.75rem);
+  --text-cta: clamp(1rem, min(calc(1.6 * var(--page-vw)), 3.2vh), 2rem);
+  /* Popups sit outside any section, so they scale with the page instead of a container */
+  --text-popup-title: clamp(1.75rem, calc(2.2 * var(--page-vw)), 2.75rem);
+  --text-popup-body: clamp(1.0625rem, calc(1.2 * var(--page-vw)), 1.5rem);
+
+  /* Content type: scales with the width of the nearest @container */
+  --text-section-title: clamp(1.5rem, 3.3cqw, 4rem);
+  --text-card-title: clamp(1.25rem, 2cqw, 2.5rem);
+  --text-card-heading: clamp(1.375rem, 2.5cqw, 3rem);
+  --text-card-body: clamp(1rem, 1.7cqw, 2rem);
+  /* The organizer guide: long reading, so it grows far less than the homepage's card text */
+  --text-docs-body: clamp(1.0625rem, calc(1.05 * var(--page-vw)), 1.3125rem);
+  --text-docs-lead: clamp(1.1875rem, calc(1.3 * var(--page-vw)), 1.625rem);
+
+  --color-chocolate-300: #b88e80;
+  --color-chocolate-500: #7a5547;
+  --color-chocolate-700: #5c3d31;
+
+  --color-pastel-blue-300: #c4dfe4;
+  --color-pastel-blue-500: #a3b8bd;
+  --color-pastel-blue-700: #819598;
+
+  --color-pastel-pink-300: #f0a5b8;
+  --color-pastel-pink-500: #cf8ca0;
+  --color-pastel-pink-700: #b87c8e;
+
+  --color-pastel-yellow-300: #fdf3c1;
+  --color-pastel-yellow-500: #e0d691;
+  --color-pastel-yellow-700: #c4b66a;
+}

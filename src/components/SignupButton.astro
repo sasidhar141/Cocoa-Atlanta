@@ -1,0 +1,21 @@
+---
+/*
+  The Cocoa sign-up call to action: a link to the sign-up form. Reads the
+  global sign-up link from src/lib/site.ts, so every button stays in step:
+  change the link in one place.
+*/
+import { site } from "../lib/site";
+
+interface Props {
+  /** The button text, e.g. "Sign up for Cocoa Toronto!" */
+  label: string;
+  /** Extra classes, e.g. sizing like `text-cta font-semibold`. */
+  class?: string;
+}
+
+const { label, class: className = "" } = Astro.props;
+---
+
+<a href={site.signupUrl} target="_blank" rel="noopener" class:list={["btn btn-primary", className]}>
+  {label}
+</a>

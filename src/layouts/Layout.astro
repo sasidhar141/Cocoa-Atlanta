@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Hack Club Cocoa", description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* Warm up the map's tile host so it connects early (tiles are plain <img>, so no crossorigin) */}
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {/*
+      Turns on the scroll-in motion before the first paint, so nothing flashes before hiding.
+      If the script below never runs, it's turned off again so nothing stays hidden.
+    */}
+    <script is:inline>
+      if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const root = document.documentElement;
+        root.classList.add("reveal");
+        setTimeout(() => root.dataset.revealReady || root.classList.remove("reveal"), 3000);
+      }
+    </script>
+  </head>
+  <body class="bg-white font-sans text-chocolate-500">
+    <slot />
+  </body>
+</html>
+
+<script>
+  // Marks each [data-reveal] element as shown once it scrolls into view (styles in global.css)
+  const root = document.documentElement;
+  if (root.classList.contains("reveal")) {
+    root.dataset.revealReady = "true";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Things arriving together come in one after another
+        let order = 0;
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          const element = target as HTMLElement;
+          element.style.setProperty("--reveal-delay", `${order++ * 70}ms`);
+          element.dataset.shown = "";
+          observer.unobserve(element);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+  }
+</script>
